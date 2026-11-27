@@ -970,7 +970,16 @@ public class IntroSlideshowManager : MonoBehaviour
                 return false;
         }
 
+        if (MobilePlatformControlsManager.WasScreenTouchPressedIgnoringButtons())
+        {
+            return true;
+        }
+
 #if ENABLE_INPUT_SYSTEM
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+        {
+            return true;
+        }
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
             return true;

@@ -53,6 +53,8 @@ public class MapInteractable : MonoBehaviour
     private PlayerController2D playerInTrigger;
     private bool hasBeenPickedUp = false;
 
+    public bool IsInteractableReady => !hasBeenPickedUp && CanInteractRightNow();
+
     private void Reset()
     {
         EnsureTriggerCollider();
@@ -260,6 +262,11 @@ public class MapInteractable : MonoBehaviour
 
     private bool WasInteractKeyPressedThisFrame()
     {
+        if (MobilePlatformControlsManager.ConsumeInteractRequested() ||
+            MobilePlatformControlsManager.WasObjectTappedThisFrame(gameObject))
+        {
+            return true;
+        }
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {

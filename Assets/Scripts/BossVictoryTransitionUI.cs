@@ -160,6 +160,9 @@ public class BossVictoryTransitionUI : MonoBehaviour
 
         if (continuePromptText != null)
         {
+            continuePromptText.text = MobilePlatformControlsManager.IsMobileOrTouchDevice
+                ? "[ TOCA LA PANTALLA PARA CONTINUAR ]"
+                : "[ ESPACIO / E / CLIC PARA CONTINUAR ]";
             continuePromptText.gameObject.SetActive(true);
         }
 
@@ -204,7 +207,15 @@ public class BossVictoryTransitionUI : MonoBehaviour
 
     private static bool WasAdvancePressedThisFrame()
     {
+        if (MobilePlatformControlsManager.WasScreenTouchPressedIgnoringButtons())
+        {
+            return true;
+        }
 #if ENABLE_INPUT_SYSTEM
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+        {
+            return true;
+        }
         if (Keyboard.current != null)
         {
             if (Keyboard.current.spaceKey.wasPressedThisFrame ||

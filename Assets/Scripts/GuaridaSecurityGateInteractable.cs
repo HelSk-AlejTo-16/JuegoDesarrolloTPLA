@@ -40,7 +40,8 @@ public class GuaridaSecurityGateInteractable : MonoBehaviour
         if (GuaridaPuzzleMinigameUI.Instance != null && GuaridaPuzzleMinigameUI.Instance.isPuzzleOpen)
             return;
 
-        bool interactPressed = false;
+        bool interactPressed = MobilePlatformControlsManager.ConsumeInteractRequested() ||
+                               MobilePlatformControlsManager.WasObjectTappedThisFrame(gameObject);
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
             interactPressed = true;

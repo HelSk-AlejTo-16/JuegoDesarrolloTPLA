@@ -251,7 +251,9 @@ public class ExplorationDialogueManager : MonoBehaviour
 
         if (continueIndicatorText != null)
         {
-            continueIndicatorText.text = "Presiona ESPACIO / E / CLIC para continuar";
+            continueIndicatorText.text = MobilePlatformControlsManager.IsMobileOrTouchDevice
+                ? "TOCA LA PANTALLA O [CONTINUAR] PARA AVANZAR"
+                : "Presiona ESPACIO / E / CLIC para continuar";
         }
 
         RenderCurrentLine();
@@ -557,7 +559,16 @@ public class ExplorationDialogueManager : MonoBehaviour
                 return false;
         }
 
+        if (MobilePlatformControlsManager.WasScreenTouchPressedIgnoringButtons())
+        {
+            return true;
+        }
+
 #if ENABLE_INPUT_SYSTEM
+        if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+        {
+            return true;
+        }
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
         {
             return true;

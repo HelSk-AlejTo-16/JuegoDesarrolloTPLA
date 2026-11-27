@@ -281,6 +281,10 @@ public class PlayerController2D : MonoBehaviour
 
     private bool ReadRunInput()
     {
+        if (MobilePlatformControlsManager.IsSprintActive)
+        {
+            return true;
+        }
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null)
         {
@@ -321,6 +325,12 @@ public class PlayerController2D : MonoBehaviour
             input.y = Input.GetAxisRaw("Vertical");
         }
 #endif
+
+        Vector2 virtualMove = MobilePlatformControlsManager.VirtualMoveInput;
+        if (input == Vector2.zero && virtualMove.sqrMagnitude > 0.01f)
+        {
+            input = virtualMove;
+        }
 
         if (input.sqrMagnitude > 1f)
         {

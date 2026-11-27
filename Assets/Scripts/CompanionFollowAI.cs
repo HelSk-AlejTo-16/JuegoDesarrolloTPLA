@@ -576,6 +576,11 @@ public class CompanionFollowAI : MonoBehaviour
 
     private bool WasInteractKeyPressed()
     {
+        if (MobilePlatformControlsManager.ConsumeInteractRequested() ||
+            MobilePlatformControlsManager.WasObjectTappedThisFrame(gameObject))
+        {
+            return true;
+        }
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {

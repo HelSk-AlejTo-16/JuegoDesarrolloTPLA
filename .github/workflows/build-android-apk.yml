@@ -1,0 +1,68 @@
+name: Build Android APK (Voces Internas)
+
+on:
+  push:
+    branches:
+      - Sprint5-Integracion-Itch
+      - main
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.docx'
+  pull_request:
+    branches:
+      - Sprint5-Integracion-Itch
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Compilar APK Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Liberar espacio en disco del runner
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /usr/share/swift
+          df -h
+
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Caché de Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-
+
+      - name: Compilar APK Android con Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          targetPlatform: Android
+          unityVersion: auto
+          buildName: VocesInternas
+          buildsPath: Builds
+          androidExportType: androidPackage
+          buildMethod: ItchBuildPipeline.BuildAndroidApk
+
+      - name: Subir artefacto APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VocesInternas-Android-APK
+          path: Builds/Android/**/*.apk
+          if-no-files-found: error
+          retention-days: 14

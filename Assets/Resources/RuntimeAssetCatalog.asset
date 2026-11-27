@@ -117,6 +117,12 @@ MonoBehaviour:
     asset: {fileID: -7323335376597522656, guid: f0c2a04f2d589e347972ff7cb089eb87, type: 3}
   - path: Assets/Portraits/Musculatura.png
     asset: {fileID: -5521872637349363059, guid: e9a9fa9274edfbe4aa7eee1bd38ab9ee, type: 3}
+  - path: Assets/Fondos/Bicicleta1.png
+    asset: {fileID: 21300000, guid: 2ee524b55251a05468ee37563898bb9b, type: 3}
+  - path: Assets/Fondos/Bicicleta2.png
+    asset: {fileID: 21300000, guid: ffcf685881797b24e9f2eca8b66b30f9, type: 3}
+  - path: Assets/Fondos/Bicicleta3.png
+    asset: {fileID: 21300000, guid: 549c90b0f4e5f2642bc4da19ef1e7e87, type: 3}
   - path: Assets/Sprites/Detective/detective_stand_down.png
     asset: {fileID: 21300000, guid: e0b3b960ff0a4765ad4c58b5a453a2c2, type: 3}
   - path: Assets/Sprites/Detective/detective_stand_side.png
@@ -205,6 +211,8 @@ MonoBehaviour:
     asset: {fileID: 1314373102871507923, guid: d2567ed7838e8d64684b4bfdb8f25500, type: 3}
   - path: Assets/Sprites/PlaceholderSquare.png
     asset: {fileID: 21300000, guid: 772719238401dd143a404f42f632d60b, type: 3}
+  - path: Assets/Sprites/escena1Combate.png
+    asset: {fileID: 21300000, guid: 42c280d468271bd40a711fb3067ad563, type: 3}
   - path: Assets/Sprites/PostApocalypse_AssetPack_v1.1.2/Objects/Trash-can_1.png
     asset: {fileID: 1627231872001444879, guid: 837161ae208b78d4da768120a5faa2c5, type: 3}
   - path: Assets/Sprites/PostApocalypse_AssetPack_v1.1.2/Objects/Trash-can_2.png

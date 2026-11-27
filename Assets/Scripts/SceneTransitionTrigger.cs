@@ -40,6 +40,8 @@ public class SceneTransitionTrigger : MonoBehaviour
     private bool hasTriggered = false;
     private PlayerController2D playerController;
 
+    public bool HasTriggered => hasTriggered;
+
     private void Awake()
     {
         BoxCollider2D col = GetComponent<BoxCollider2D>();
@@ -150,6 +152,11 @@ public class SceneTransitionTrigger : MonoBehaviour
 
     private bool WasInteractKeyPressed()
     {
+        if (MobilePlatformControlsManager.ConsumeInteractRequested() ||
+            MobilePlatformControlsManager.WasObjectTappedThisFrame(gameObject))
+        {
+            return true;
+        }
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
             return true;

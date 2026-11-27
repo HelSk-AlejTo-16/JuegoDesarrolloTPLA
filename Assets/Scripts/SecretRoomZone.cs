@@ -42,6 +42,8 @@ public class SecretRoomZone : MonoBehaviour
     private bool isPlayerNearDoor = false;
     private PlayerController2D playerInTrigger;
 
+    public bool IsOpened => isOpened;
+
     private void Reset()
     {
         BoxCollider2D col = GetComponent<BoxCollider2D>();
@@ -186,6 +188,11 @@ public class SecretRoomZone : MonoBehaviour
 
     private bool WasInteractKeyPressedThisFrame()
     {
+        if (MobilePlatformControlsManager.ConsumeInteractRequested() ||
+            MobilePlatformControlsManager.WasObjectTappedThisFrame(gameObject))
+        {
+            return true;
+        }
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {

@@ -282,8 +282,13 @@ public class InteractableLoot : MonoBehaviour
         }
     }
 
-    private static bool WasInteractKeyPressedThisFrame()
+    private bool WasInteractKeyPressedThisFrame()
     {
+        if (MobilePlatformControlsManager.ConsumeInteractRequested() ||
+            MobilePlatformControlsManager.WasObjectTappedThisFrame(gameObject))
+        {
+            return true;
+        }
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {

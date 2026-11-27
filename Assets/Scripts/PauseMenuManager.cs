@@ -66,6 +66,7 @@ public class PauseMenuManager : MonoBehaviour
     private bool isPaused = false;
     private int lastOtherMenuOpenFrame = -100;
     private PauseTab currentTab = PauseTab.AudioSettings;
+    private TextMeshProUGUI controlsBodyText;
 
     private PlayerController2D playerController;
     private PlayerStats playerStats;
@@ -339,6 +340,7 @@ public class PauseMenuManager : MonoBehaviour
         // Sincronizar sliders y refrescar estado de Enrique
         SyncAudioSliders();
         RefreshPlayerStatus();
+        RefreshControlsGuideText();
         SwitchTab(currentTab);
     }
 
@@ -425,7 +427,41 @@ public class PauseMenuManager : MonoBehaviour
     public void SelectControlsTab()
     {
         PlayConfirmSfx();
+        RefreshControlsGuideText();
         SwitchTab(PauseTab.ControlsGuide);
+    }
+
+    private void RefreshControlsGuideText()
+    {
+        if (controlsBodyText == null && controlsTabPanel != null)
+        {
+            Transform bodyTr = controlsTabPanel.transform.Find("ControlsBody");
+            if (bodyTr != null) controlsBodyText = bodyTr.GetComponent<TextMeshProUGUI>();
+        }
+        if (controlsBodyText == null) return;
+
+        if (MobilePlatformControlsManager.IsMobileOrTouchDevice)
+        {
+            controlsBodyText.text =
+                "<color=#E5AC24><b>Joystick Virtual (Izquierda)</b></color> : Caminar por las calles de Santa Felipina\n\n" +
+                "<color=#E5AC24><b>Botón CORRER / Empujar Joystick</b></color> : Correr a toda velocidad\n\n" +
+                "<color=#E5AC24><b>Botón ACCIÓN [E] / Tocar Objeto</b></color> : Interactuar con puertas, cajas y NPCs\n\n" +
+                "<color=#E5AC24><b>Botón MOCHILA (Arriba)</b></color> : Abrir el Inventario de Objetos y Armas\n\n" +
+                "<color=#E5AC24><b>Botón VOCES (Arriba)</b></color> : Consultar y mejorar las 4 Habilidades de Enrique\n\n" +
+                "<color=#E5AC24><b>Botón PAUSA / Atrás</b></color> : Abrir o cerrar este Menú de Pausa\n\n" +
+                "<color=#E5AC24><b>Tocar Enemigo / Botones</b></color> : Elegir objetivo y acciones en combate";
+        }
+        else
+        {
+            controlsBodyText.text =
+                "<color=#E5AC24><b>W, A, S, D / Flechas</b></color> : Caminar por las calles de Santa Felipina\n\n" +
+                "<color=#E5AC24><b>Shift</b></color> : Correr a toda velocidad por el pavimento\n\n" +
+                "<color=#E5AC24><b>E / Espacio</b></color> : Interactuar con puertas, personajes y recoger objetos\n\n" +
+                "<color=#E5AC24><b>I / B</b></color> : Abrir la Mochila (Inventario de Objetos y Armas)\n\n" +
+                "<color=#E5AC24><b>Tab / C</b></color> : Consultar y mejorar las 4 Habilidades de Enrique\n\n" +
+                "<color=#E5AC24><b>Esc / P</b></color> : Abrir o cerrar este Menú de Pausa\n\n" +
+                "<color=#E5AC24><b>Clic Izquierdo</b></color> : Seleccionar enemigo en combate y botones de UI";
+        }
     }
 
     private void SwitchTab(PauseTab tab)
@@ -786,6 +822,8 @@ public class PauseMenuManager : MonoBehaviour
         TextMeshProUGUI controlsBody = CreateTMPText("ControlsBody", controlsTab.transform, controlsText, 22, TextAlignmentOptions.Center, font);
         controlsBody.lineSpacing = 6f;
         SetAnchors(controlsBody.rectTransform, new Vector2(0.06f, 0.12f), new Vector2(0.94f, 0.79f));
+        controlsBodyText = controlsBody;
+        RefreshControlsGuideText();
 
         TextMeshProUGUI controlsHint = CreateTMPText("ControlsHint", controlsTab.transform, "En combate por turnos, Motricidad determina quien actua primero.", 18, TextAlignmentOptions.Center, font);
         controlsHint.color = new Color(0.45f, 0.48f, 0.52f, 1f);

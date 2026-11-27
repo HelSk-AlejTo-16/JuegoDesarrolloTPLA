@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using TMPro;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -52,6 +53,82 @@ public static class ItchBuildPipeline
     {
         PrepareProjectForItch();
         BuildWebGLInternal();
+    }
+
+    [MenuItem("Tools/Android/1. Configurar Ajustes Android")]
+    public static void PrepareProjectForAndroid()
+    {
+        PopulateRuntimeAssetCatalog();
+        ConfigureProjectForItch();
+        ConfigureProjectForAndroid();
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("[ItchBuildPipeline] Proyecto configurado correctamente para Android.");
+    }
+
+    [MenuItem("Tools/Android/Compilar APK Android")]
+    public static void BuildAndroidApk()
+    {
+        PrepareProjectForAndroid();
+
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+        {
+            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+        }
+
+        string customBuildPath = GetCommandLineArg("-customBuildPath");
+        string apkPath;
+        if (!string.IsNullOrWhiteSpace(customBuildPath))
+        {
+            apkPath = customBuildPath.EndsWith(".apk", StringComparison.OrdinalIgnoreCase)
+                ? Path.GetFullPath(customBuildPath)
+                : Path.Combine(Path.GetFullPath(customBuildPath), "VocesInternas.apk");
+        }
+        else
+        {
+            apkPath = Path.GetFullPath("Builds/Android/VocesInternas.apk");
+        }
+
+        string outputDir = Path.GetDirectoryName(apkPath);
+        if (!string.IsNullOrEmpty(outputDir) && !Directory.Exists(outputDir))
+        {
+            Directory.CreateDirectory(outputDir);
+        }
+
+        if (File.Exists(apkPath))
+        {
+            File.Delete(apkPath);
+        }
+
+        BuildPlayerOptions options = new BuildPlayerOptions
+        {
+            scenes = ScenePaths,
+            locationPathName = apkPath,
+            target = BuildTarget.Android,
+            options = BuildOptions.None
+        };
+
+        BuildReport report = BuildPipeline.BuildPlayer(options);
+        if (report.summary.result != BuildResult.Succeeded)
+        {
+            throw new Exception($"[ItchBuildPipeline] Falló la compilación Android APK: {report.summary.result} (errores: {report.summary.totalErrors})");
+        }
+
+        float sizeMb = File.Exists(apkPath) ? (new FileInfo(apkPath).Length / (1024f * 1024f)) : (report.summary.totalSize / (1024f * 1024f));
+        Debug.Log($"[ItchBuildPipeline] Android APK OK en {apkPath} ({sizeMb:F2} MB)");
+    }
+
+    private static string GetCommandLineArg(string argName)
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (string.Equals(args[i], argName, StringComparison.OrdinalIgnoreCase))
+            {
+                return args[i + 1];
+            }
+        }
+        return null;
     }
 
     private static void BuildWindowsInternal()
@@ -151,6 +228,87 @@ public static class ItchBuildPipeline
         EditorBuildSettings.scenes = buildScenes.ToArray();
     }
 
+    public static void ConfigureProjectForAndroid()
+    {
+        PlayerSettings.companyName = "SantaFelipinaStudio";
+        PlayerSettings.productName = "VocesInternas";
+        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.santafelipina.vocesinternas");
+
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+        PlayerSettings.allowedAutorotateToPortrait = false;
+        PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+        PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+        PlayerSettings.allowedAutorotateToLandscapeRight = true;
+
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+        PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+        EditorUserBuildSettings.buildAppBundle = false;
+
+        // Asignar ícono principal si no hay ícono configurado en Android
+        Texture2D[] existingIcons = PlayerSettings.GetIcons(NamedBuildTarget.Android, IconKind.Application);
+        bool hasIcon = false;
+        if (existingIcons != null)
+        {
+            for (int i = 0; i < existingIcons.Length; i++)
+            {
+                if (existingIcons[i] != null)
+                {
+                    hasIcon = true;
+                    break;
+                }
+            }
+        }
+        if (!hasIcon)
+        {
+            Texture2D iconTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Portraits/Enrique.png");
+            if (iconTex != null)
+            {
+                int slotCount = (existingIcons != null && existingIcons.Length > 0)
+                    ? existingIcons.Length
+                    : PlayerSettings.GetIconSizes(NamedBuildTarget.Android, IconKind.Application).Length;
+                if (slotCount > 0)
+                {
+                    Texture2D[] icons = new Texture2D[slotCount];
+                    for (int i = 0; i < slotCount; i++) icons[i] = iconTex;
+                    PlayerSettings.SetIcons(NamedBuildTarget.Android, icons, IconKind.Application);
+                }
+            }
+        }
+
+        EnsureEmbeddedAndroidToolsConfigured();
+    }
+
+    private static void EnsureEmbeddedAndroidToolsConfigured()
+    {
+        try
+        {
+            Type extToolsType = Type.GetType("UnityEditor.Android.AndroidExternalToolsSettings, UnityEditor.Android.Extensions");
+            if (extToolsType == null) return;
+
+            string androidPlayerDir = Path.Combine(EditorApplication.applicationContentsPath, "PlaybackEngines", "AndroidPlayer");
+            SetToolPathIfEmpty(extToolsType, "sdkRootPath", Path.Combine(androidPlayerDir, "SDK"));
+            SetToolPathIfEmpty(extToolsType, "ndkRootPath", Path.Combine(androidPlayerDir, "NDK"));
+            SetToolPathIfEmpty(extToolsType, "jdkRootPath", Path.Combine(androidPlayerDir, "OpenJDK"));
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"[ItchBuildPipeline] Aviso al verificar AndroidExternalToolsSettings: {ex.Message}");
+        }
+    }
+
+    private static void SetToolPathIfEmpty(Type extToolsType, string propertyName, string fallbackDir)
+    {
+        var prop = extToolsType.GetProperty(propertyName, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+        if (prop == null) return;
+        string current = prop.GetValue(null) as string;
+        if (string.IsNullOrEmpty(current) && Directory.Exists(fallbackDir))
+        {
+            prop.SetValue(null, fallbackDir);
+        }
+    }
+
     public static void PopulateRuntimeAssetCatalog()
     {
         if (!AssetDatabase.IsValidFolder("Assets/Resources"))
@@ -188,10 +346,12 @@ public static class ItchBuildPipeline
 
         // 5. Retratos y Sprites individuales usados por código en runtime
         RegisterSpritesInFolder(catalog, "Assets/Portraits");
+        RegisterSpritesInFolder(catalog, "Assets/Fondos");
         RegisterSpritesInFolder(catalog, "Assets/Sprites/Detective");
         RegisterSpritesInFolder(catalog, "Assets/Sprites/Personaje");
         RegisterSpritesInFolder(catalog, "Assets/Sprites/Player - Cardo/Idle");
         RegisterSprite(catalog, "Assets/Sprites/PlaceholderSquare.png");
+        RegisterSprite(catalog, "Assets/Sprites/escena1Combate.png");
 
         // Nivel 2 & Nivel 3 sprites cargados por ruta
         RegisterSprite(catalog, "Assets/Sprites/PostApocalypse_AssetPack_v1.1.2/Objects/Trash-can_1.png");

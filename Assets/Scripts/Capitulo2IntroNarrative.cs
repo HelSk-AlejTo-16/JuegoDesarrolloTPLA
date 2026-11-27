@@ -1918,7 +1918,7 @@ public class Capitulo2IntroNarrative : MonoBehaviour
                 lRT.offsetMin = Vector2.zero;
                 lRT.offsetMax = Vector2.zero;
                 TextMeshProUGUI lblTMP = lblGO.GetComponent<TextMeshProUGUI>();
-                lblTMP.text = "CONTINUAR\n[ESPACIO / E]";
+                lblTMP.text = MobilePlatformControlsManager.IsMobileOrTouchDevice ? "CONTINUAR" : "CONTINUAR\n[ESPACIO / E]";
                 lblTMP.fontSize = 35;
                 lblTMP.alignment = TextAlignmentOptions.Center;
                 lblTMP.color = new Color(0.92f, 0.65f, 0.15f, 1f);

@@ -4380,6 +4380,14 @@ public class BattleManager : MonoBehaviour
 				return false;
 			}
 		}
+		if (MobilePlatformControlsManager.WasScreenTouchPressedIgnoringButtons())
+		{
+			return true;
+		}
+		if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+		{
+			return true;
+		}
 		if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
 		{
 			return true;
